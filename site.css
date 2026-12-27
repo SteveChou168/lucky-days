@@ -232,7 +232,6 @@ footer small { color: #c3cce6; font-size: .92rem; }
 
 @media (max-width: 1240px) { .bar nav, .tongues { display: none; } .menu { display: block; } }
 @media (max-width: 1000px) {
-  .hero__say .qr { display: none; }
   .same, .desk { grid-template-columns: minmax(0, 1fr); }
   .pair { max-width: 36rem; }
   .months { grid-template-columns: repeat(6, 1fr); }
