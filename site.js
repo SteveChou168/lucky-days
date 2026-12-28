@@ -182,22 +182,62 @@
   $('#next').addEventListener('click', () => { turn[theme]++; say(); });
 
   // ---- the letter ----
-  const post = $('#post'), day = $('#date'), words = $('#words'), form = $('#write');
+  // It is a real one: the app reads the last line of the message (Letter.java). Nothing goes through a server.
+  const post = $('#post'), day = $('#date'), words = $('#words'), form = $('#write'), to = $('#to'), from = $('#from');
+  const send = $('#send'), sent = $('#sent'), whole = $('#whole'), M = D.mail;
+  // Phones have a share menu with every chat app. On a computer the message is copied.
+  const shares = !!navigator.share && matchMedia('(pointer: coarse)').matches;
+  send.innerHTML = D.icons.mail + '<span></span>';
+  send.lastChild.textContent = shares ? M.send : M.copy;
+  const now = new Date(), today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+  // Before and after the year the app is on its first and its last day, so a letter for that one can be opened at once.
+  const reach = today < day.min ? day.min : today > day.max ? day.max : today;
+  day.min = reach;
+  if (day.value < reach) day.value = reach;
   let idea = 0;
+  const code = () => {
+    const d = chosen(), json = JSON.stringify({ d: Math.round((Date.UTC(2027, d.getMonth(), d.getDate()) - Date.UTC(2027, 0, 1)) / 864e5) + 1, i: M.art[form.card.value], t: to.value.trim(), f: from.value.trim(), w: words.value.trim() });
+    return 'LD27.' + btoa(String.fromCharCode(...new TextEncoder().encode(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  const message = () => [day.value > reach ? M.later.replace('%2$s', () => short(chosen())) : M.now, ...M.how, '', code()].join('\n');
+  const copy = async (all) => {
+    try { await navigator.clipboard.writeText(all); } catch {
+      // Some browsers inside chat apps do not let a page copy: then the message is shown, ready to be copied by hand.
+      whole.hidden = false;
+      whole.value = all;
+      whole.focus();
+      whole.select();
+      if (!document.execCommand('copy')) return;
+    }
+    sent.textContent = M.copied;
+  };
+  send.addEventListener('click', async () => {
+    const all = message();
+    if (!shares) return copy(all);
+    try { await navigator.share({ text: all }); } catch (e) { if (e.name !== 'AbortError') await copy(all); }
+  });
   const chosen = () => (/^2027-/.test(day.value) ? date(day.value.slice(5)) : date('06-12'));
   const fill = () => {
     const d = chosen();
     $('#noteday').textContent = zh ? '2027 年 ' + short(d) : text(d, { month: 'short', day: 'numeric', year: 'numeric' });
-    $('#notewords').textContent = words.value.trim() || D.idea[idea];
+    $('#notewords').textContent = words.value.trim();
+    $('#noteto').textContent = to.value.trim() && M.to.replace('%1$s', () => to.value.trim());
+    $('#notefrom').textContent = from.value.trim() && M.from.replace('%1$s', () => from.value.trim());
+    sent.textContent = '';
+    whole.hidden = true;
     if (post.dataset.state !== 'write') post.dataset.state = 'write';
   };
   form.addEventListener('input', (e) => {
     if (e.target.name === 'card') $('#cardart').src = D.art + e.target.value + '-card.webp';
+    // The app takes six lines.
+    const lines = words.value.split('\n');
+    if (lines.length > 6) words.value = [...lines.slice(0, 5), lines.slice(5).join(' ')].join('\n');
     fill();
   });
   $('#ideas').addEventListener('click', () => { idea = (idea + 1) % D.idea.length; words.value = D.idea[idea]; fill(); });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    if (!words.value.trim()) { words.value = ''; form.reportValidity(); return; }
     fill();
     post.dataset.state = 'sealed';
     const s = document.createElement('span');
@@ -221,6 +261,6 @@
       list.forEach((x) => (x.isIntersecting ? seen.add(x.target) : seen.delete(x.target)));
       dock.classList.toggle('off', seen.size > 0);
     });
-    $$('.hero__get, #end, footer').forEach((x) => watch.observe(x));
+    $$('.hero__get, .post__do, #end, footer').forEach((x) => watch.observe(x));
   }
 })();
