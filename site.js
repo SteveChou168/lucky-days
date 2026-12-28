@@ -1,11 +1,11 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const D = JSON.parse($('#data').textContent), zh = D.lang.startsWith('zh');
+  const D = JSON.parse($('#data').textContent), zh = D.lang.startsWith('zh'), ja = D.lang === 'ja';
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const later = (ms, f) => setTimeout(f, calm.matches ? 0 : ms);
 
-  // A wish in Chinese may only break after a comma.
-  const phrases = (s) => (zh ? s.split(/(?<=，)/).map((x) => '<span class="ph">' + x + '</span>').join('') : s);
+  // A wish in Chinese or Japanese may only break after a mark.
+  const phrases = (s) => (zh || ja ? s.split(/(?<=[，、？。])(?![」』]|$)/).map((x) => '<span class="ph">' + x + '</span>').join('') : s);
 
   // ---- the sounds of the app, only ever after a press ----
   const mute = $('#sound'), sounds = {};
@@ -28,8 +28,9 @@
 
   // ---- dates of 2027 ----
   const date = (day) => new Date('2027-' + day + 'T12:00:00');
-  const text = (d, o) => new Intl.DateTimeFormat(zh ? 'zh-TW' : 'en-US', o).format(d);
-  const short = (d) => (zh ? d.getMonth() + 1 + ' 月 ' + d.getDate() + ' 日' : text(d, { month: 'short', day: 'numeric' }));
+  const text = (d, o) => new Intl.DateTimeFormat({ en: 'en-US', de: 'de-DE' }[D.lang] || D.lang, o).format(d);
+  const month = (d) => (zh ? d.getMonth() + 1 + ' 月' : text(d, { month: 'short' }));
+  const short = (d) => (zh ? month(d) + ' ' + d.getDate() + ' 日' : text(d, { month: 'short', day: 'numeric' }));
   const week = (d) => text(d, { weekday: 'long' });
 
   // ---- the gift box ----
@@ -45,7 +46,7 @@
     cover.alt = b.name;
     opened.src = src(at, 'open');
     opened.alt = '';
-    $('#day').innerHTML = '<b>' + b.day.slice(3) + '</b><span>' + (zh ? d.getMonth() + 1 + ' 月' : text(d, { month: 'short' })) + '<br>' + week(d) + '</span>';
+    $('#day').innerHTML = '<b>' + b.day.slice(3) + '</b><span>' + month(d) + '<br>' + week(d) + '</span>';
     label(D.open, true);
   };
   const open = async () => {

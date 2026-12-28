@@ -1,17 +1,23 @@
 @font-face { font-family: Huninn; src: url(assets/fonts/zh.woff2) format('woff2'); font-display: swap; }
 @font-face { font-family: HuninnEn; src: url(assets/fonts/en.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: HuninnJa; src: url(assets/fonts/ja.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: HuninnDe; src: url(assets/fonts/de.woff2) format('woff2'); font-display: swap; }
 :root {
   /* The colours of the app, and of the paper its pictures are painted on. */
   --ink: #23364a; --soft: #536273; --coral: #ed513e; --berry: #c63629; --pale: #ffebe4; --milk: #fffdf8; --sky: #cfe5f2; --meadow: #cdd49d; --ribbon: #fbeecb;
   --face: Huninn, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; --pad: clamp(1.25rem, 5vw, 5rem); --wide: max(var(--pad), calc(50% - 38rem));
 }
 :lang(en) { --face: HuninnEn, system-ui, sans-serif; }
+:lang(de) { --face: HuninnDe, system-ui, sans-serif; }
+:lang(ja) { --face: HuninnJa, 'Noto Sans JP', 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
 /* The font has one weight. Size and colour make the difference, never a false bold. */
 body { margin: 0; background: var(--milk); color: var(--ink); font: 400 1.0625rem/1.75 var(--face); font-synthesis: none; }
-:lang(zh) body { line-break: strict; }
+:is(:lang(zh), :lang(ja)) body { line-break: strict; }
+/* Lines in Japanese end between words, where the browser knows them. */
+:lang(ja) body { word-break: auto-phrase; }
 img, svg { display: block; max-width: 100%; height: auto; }
 a { color: inherit; }
 button, input, textarea { font: inherit; color: inherit; }
@@ -45,10 +51,10 @@ a.get:hover { background: var(--berry); }
 .menu { display: none; position: relative; }
 .menu summary { padding: .4rem 0; cursor: pointer; list-style: none; white-space: nowrap; }
 .menu summary::-webkit-details-marker { display: none; }
-.menu > div { position: absolute; right: 0; top: calc(100% + .6rem); display: grid; min-width: 13rem; padding: .5rem; background: #fff; border-radius: 18px; box-shadow: 0 14px 34px #23364a40; }
+.menu > div { position: absolute; right: 0; top: calc(100% + .6rem); display: grid; min-width: min(20rem, 86vw); padding: .5rem; background: #fff; border-radius: 18px; box-shadow: 0 14px 34px #23364a40; }
 .menu a { padding: .55rem .8rem; border-radius: 11px; text-decoration: none; }
 .menu a:hover { background: var(--pale); }
-.menu p { display: flex; margin: .4rem 0 0; padding-top: .4rem; border-top: 2px solid #f1ece1; }
+.menu p { display: flex; justify-content: space-between; white-space: nowrap; margin: .4rem 0 0; padding-top: .4rem; border-top: 2px solid #f1ece1; }
 
 /* ---- hero: the phone stands in the meadow of the pictures ---- */
 .hero { --h: clamp(37rem, calc(100vh - 4.1rem), 54rem); position: relative; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: center; gap: 2rem; height: var(--h); padding: 0 var(--wide); background: var(--sky) url(assets/meadow.webp) 50% 100% / cover no-repeat; overflow: hidden; }
@@ -104,6 +110,7 @@ html:lang(en) h1 { font-size: clamp(2.2rem, .9rem + 3.2vw, 3.75rem); line-height
 .app__tabs { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, 1fr); padding: .6em .4em 1.1em; background: #fff; color: var(--soft); font-size: .84em; }
 .app__tabs span { display: grid; justify-items: center; gap: .15em; }
 .app__tabs span:first-child { color: var(--berry); }
+:lang(ja) .app__tabs { font-size: .78em; }
 
 .say { max-width: 44rem; }
 .say p { margin: .8rem 0 0; color: var(--soft); font-size: 1.14rem; }
@@ -129,7 +136,7 @@ html:lang(en) h1 { font-size: clamp(2.2rem, .9rem + 3.2vw, 3.75rem); line-height
 .wish__say { padding: clamp(4rem, 8vw, 7rem) 0; }
 .wish .say p { color: #fff; }
 .themes { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 2rem; }
-.themes button { display: flex; align-items: center; gap: .4rem; padding: .6rem 1rem; border-radius: 15px; background: #fff; color: var(--ink); }
+.themes button { display: flex; align-items: center; gap: .35rem; padding: .6rem .8rem; border-radius: 15px; background: #fff; color: var(--ink); }
 .themes button:hover { background: var(--ribbon); }
 .wish :focus-visible { outline-color: #fff; }
 .ribbon { position: relative; display: grid; padding: 3rem 0 4rem; place-content: center stretch; justify-items: center; background: linear-gradient(90deg, #0000 calc(50% - 3.2rem), #f0dcae calc(50% - 3.2rem), var(--ribbon) calc(50% - 2.7rem) calc(50% + 2.7rem), #f0dcae calc(50% + 3.2rem), #0000 calc(50% + 3.2rem)); }
@@ -168,7 +175,7 @@ fieldset input:focus-visible + img { box-shadow: 0 0 0 4px #2f7fb5; }
 .go { display: flex; align-items: center; justify-content: center; gap: .55rem; padding: .85rem; border-radius: 18px; background: var(--coral); color: #fff; font-size: 1.15rem; }
 .go:hover { background: var(--berry); }
 .write small { color: #4b5a4a; font-size: .98rem; }
-.post { display: grid; align-content: center; justify-items: center; }
+.post { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; }
 .env { position: relative; width: min(100%, 25rem); min-height: 31.5rem; }
 .note { position: relative; z-index: 2; width: 21rem; max-width: 100%; margin: 0 auto; border-radius: 22px; background: var(--milk); box-shadow: 0 12px 26px #4b5a2a47; overflow: hidden; text-align: center; transition: transform .8s cubic-bezier(.5, 0, .2, 1), opacity .15s; transform-origin: 50% 0; }
 .note img { width: 100%; aspect-ratio: 1.12; object-fit: cover; object-position: 50% 78%; }
@@ -196,7 +203,7 @@ fieldset input:focus-visible + img { box-shadow: 0 0 0 4px #2f7fb5; }
 .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; display: grid; place-content: center; width: 2.4rem; height: 2.4rem; border-radius: 13px; background: var(--ink); color: #fff; font-size: 1.2rem; line-height: 1; }
 .steps p { margin: .3rem 0 0; color: #4b5a4a; }
 
-.screens__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem clamp(1.5rem, 5vw, 5rem); margin-top: 2.6rem; }
+.screens__row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem clamp(1.2rem, 2.6vw, 2.6rem); margin-top: 2.6rem; }
 .screens .screen { max-width: 18rem; margin: 0 auto 1.6rem; }
 .screens__row p { margin: .4rem 0 0; color: var(--soft); }
 .screens__row > div { max-width: 21rem; margin: 0 auto; text-align: center; }
@@ -230,10 +237,11 @@ footer .tongues [aria-current], footer div a[aria-current] { color: inherit; }
 footer small { color: #c3cce6; font-size: .92rem; }
 .dock { display: none; }
 
-@media (max-width: 1240px) { .bar nav, .tongues { display: none; } .menu { display: block; } }
+@media (max-width: 1280px) { .bar nav, .tongues { display: none; } .menu { display: block; } }
 @media (max-width: 1000px) {
   .same, .desk { grid-template-columns: minmax(0, 1fr); }
   .pair { max-width: 36rem; }
+  .screens__row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem 2rem; }
   .months { grid-template-columns: repeat(6, 1fr); }
   .steps { grid-template-columns: minmax(0, 1fr); }
 }
@@ -264,4 +272,5 @@ footer small { color: #c3cce6; font-size: .92rem; }
   .dock.off { translate: 0 130%; visibility: hidden; }
   .dock .get { display: block; }
 }
+@media (max-width: 350px) { .bar { gap: .6rem; } .brand { gap: .35rem; font-size: .84rem; } .brand img { width: 34px; height: 34px; } .menu a { padding-inline: .5rem; } }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
