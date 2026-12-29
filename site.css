@@ -116,7 +116,30 @@ html:lang(en) h1 { font-size: clamp(2.2rem, .9rem + 3.2vw, 3.75rem); line-height
 .say p { margin: .8rem 0 0; color: var(--soft); font-size: 1.14rem; }
 :is(.say, .steps, .faq) p { text-wrap: pretty; }
 :is(.screens__row, .end) p { text-wrap: balance; }
-.year, .same, .letter, .screens, .price, .faq { padding: clamp(4rem, 8vw, 7rem) var(--wide); }
+.films, .year, .same, .letter, .screens, .price, .faq { padding: clamp(4rem, 8vw, 7rem) var(--wide); }
+
+/* ---- the films ---- */
+.films { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2.4rem 4rem; }
+.films__row { display: flex; justify-content: center; gap: 1.4rem; margin: 0; padding: 0; list-style: none; }
+.films__row li { width: 14.5rem; }
+.films__row li:first-child:nth-last-child(2), .films__row li:first-child:nth-last-child(2) ~ li { width: 17rem; }
+.films a { display: block; text-align: center; text-decoration: none; }
+.films__front { position: relative; display: block; border-radius: 26px; overflow: hidden; box-shadow: 0 0 0 1px #d9d2c4, 0 18px 30px -14px #23364a59; }
+.films__front img { width: 100%; }
+.films__front svg { position: absolute; left: 50%; bottom: 3%; width: 2.7rem; translate: -50% 0; fill: var(--coral); transition: scale .2s; }
+.films__front path { fill: #fff; }
+.films a:hover svg { scale: 1.1; fill: var(--berry); }
+.films__name { display: block; margin-top: .8rem; line-height: 1.45; text-wrap: balance; }
+/* The film is as large as the window allows, with the two buttons under it. */
+.cinema { --w: min(100vw, calc((100vh - 5rem) * 9 / 16)); --w: min(100vw, calc((100dvh - 5rem) * 9 / 16)); width: var(--w); max-width: none; max-height: none; margin: auto; padding: 0; border: 0; background: none; color: #fff; overflow: hidden; }
+.cinema::backdrop { background: #16222fed; }
+.cinema video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 18px; background: #000; }
+.cinema div { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; height: 5rem; align-items: center; padding: 0 .4rem; }
+.cinema :is(.get, button) { padding: .6rem .4rem; border-radius: 15px; font-size: 1.05rem; line-height: 1.4; }
+.cinema button { background: #ffffff24; color: #fff; }
+.cinema button:hover { background: #ffffff40; }
+html:has(.cinema[open]) { overflow: hidden; }
+html:has(.cinema[open]) .dock { visibility: hidden; }
 
 /* ---- the seasons ---- */
 .year { background: var(--season, #fdeee6); transition: background .6s; }
@@ -248,9 +271,9 @@ footer .tongues [aria-current], footer div a[aria-current] { color: inherit; }
 footer small { color: #c3cce6; font-size: .92rem; }
 .dock { display: none; }
 
-@media (max-width: 1280px) { .bar nav, .tongues { display: none; } .menu { display: block; } }
+@media (max-width: 1360px) { .bar nav, .tongues { display: none; } .menu { display: block; } }
 @media (max-width: 1000px) {
-  .same, .desk { grid-template-columns: minmax(0, 1fr); }
+  .films, .same, .desk { grid-template-columns: minmax(0, 1fr); }
   .pair { max-width: 36rem; }
   .screens__row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem 2rem; }
   .months { grid-template-columns: repeat(6, 1fr); }
@@ -269,6 +292,11 @@ footer small { color: #c3cce6; font-size: .92rem; }
   h1 { font-size: clamp(1.8rem, 9vw, 3.4rem); }
   html:lang(en) h1 { font-size: clamp(1.75rem, 8.3vw, 3.2rem); }
   .phone { font-size: min(1.02rem, calc((100vw - 2.5rem) / 21.4)); }
+  .films__row { gap: .7rem; }
+  .films__row li, .films__row li:first-child:nth-last-child(2), .films__row li:first-child:nth-last-child(2) ~ li { flex: 1 1 0; width: auto; max-width: 15rem; }
+  .films__front { border-radius: 16px; }
+  .films__front svg { width: 1.7rem; }
+  .films__name { margin-top: .6rem; font-size: 1rem; }
   .arts { grid-template-columns: 1fr 1fr; gap: 1rem; }
   .arts img { border-radius: 20px; }
   .wish { grid-template-columns: minmax(0, 1fr); }

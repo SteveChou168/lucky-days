@@ -158,6 +158,33 @@
     then(+b.dataset[name]);
   });
 
+  // ---- the films: nothing of them is loaded before somebody asks for one ----
+  const cinema = $('#cinema'), video = $('video', cinema), fronts = $$('.films__row a');
+  const show = (a) => {
+    video.poster = $('img', a).src;
+    video.src = a.href;
+    video.setAttribute('aria-label', a.textContent);
+    cinema.showModal();
+    // A browser may want a press before there is sound. Then the controls are there.
+    video.play().catch(() => {});
+  };
+  fronts.forEach((a) => a.addEventListener('click', (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || !cinema.showModal) return;
+    e.preventDefault();
+    Object.values(sounds).forEach((s) => s.pause());
+    history.replaceState(null, '', '#' + a.id);
+    show(a);
+  }));
+  cinema.addEventListener('click', (e) => { if (e.target === cinema || e.target.closest('button')) cinema.close(); });
+  cinema.addEventListener('close', () => {
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    history.replaceState(null, '', location.pathname + location.search);
+  });
+  const asked = fronts.find((a) => '#' + a.id === location.hash);
+  if (asked && cinema.showModal) show(asked);
+
   // ---- the seasons ----
   const TINT = ['#fdeee6', '#fde4e6', '#fbe6ee', '#e8f1dc', '#e6f2ea', '#dcefe6', '#dcf0f6', '#d8ebf5', '#f8eccb', '#fbe3cc', '#f6e2cf', '#e4e8f6'];
   const arts = $('#arts');
